@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCD Support</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Welcome Screen -->
+        <div id="screen-welcome" class="screen active">
+            <div class="content">
+                <h1>Hey.</h1>
+                <p class="subtitle">This app is here to help you through OCD episodes.</p>
+                <p class="text">No judgment. No lectures. Just support when you need it.</p>
+                <button class="btn primary" onclick="showScreen('screen-struggling')">Get Started</button>
+            </div>
+        </div>
+
+        <!-- What are you struggling with -->
+        <div id="screen-struggling" class="screen">
+            <div class="content">
+                <h2>What are you struggling with?</h2>
+                <p class="text">This helps me understand how to support you.</p>
+
+                <div class="options">
+                    <button class="option-btn" onclick="selectStruggle('intrusive-thoughts')">
+                        <span class="option-title">Intrusive thoughts</span>
+                        <span class="option-desc">Scary, unwanted thoughts that won't go away</span>
+                    </button>
+
+                    <button class="option-btn" onclick="selectStruggle('rumination')">
+                        <span class="option-title">Rumination</span>
+                        <span class="option-desc">Can't stop analyzing or mentally reviewing</span>
+                    </button>
+
+                    <button class="option-btn" onclick="selectStruggle('reassurance')">
+                        <span class="option-title">Reassurance seeking</span>
+                        <span class="option-desc">Constantly need to check or ask if things are okay</span>
+                    </button>
+
+                    <button class="option-btn" onclick="selectStruggle('anxiety')">
+                        <span class="option-title">Overwhelming anxiety</span>
+                        <span class="option-desc">Just feeling really overwhelmed right now</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Education screens (shown based on struggle) -->
+        <div id="screen-education" class="screen">
+            <div class="content">
+                <div id="education-content"></div>
+                <button class="btn primary" onclick="showScreen('screen-ready')">I understand</button>
+            </div>
+        </div>
+
+        <!-- Ready screen -->
+        <div id="screen-ready" class="screen">
+            <div class="content">
+                <h2>Here's how this works</h2>
+                <p class="text">When you're having an episode, open this app.</p>
+                <p class="text">I'll ask what's happening and guide you through it <strong>without doing compulsions</strong>.</p>
+                <p class="text">The goal isn't to make the anxiety go away instantly. It's to ride the wave until it passes on its own.</p>
+                <p class="text muted">It's hard. But it's how you get better.</p>
+                <button class="btn primary" onclick="completeOnboarding()">I'm ready</button>
+            </div>
+        </div>
+
+        <!-- Main/Home screen -->
+        <div id="screen-home" class="screen">
+            <div class="content">
+                <h1>How are you doing?</h1>
+
+                <div class="home-options">
+                    <button class="btn large danger" onclick="startEpisode()">
+                        I'm having an episode
+                    </button>
+
+                    <button class="btn large secondary" onclick="showScreen('screen-log')">
+                        View my progress
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Episode: What's happening -->
+        <div id="screen-episode-start" class="screen">
+            <div class="content">
+                <h2>What's happening right now?</h2>
+                <p class="text">Be honest. No judgment here.</p>
+
+                <div class="options">
+                    <button class="option-btn" onclick="selectEpisodeType('intrusive')">
+                        <span class="option-title">Intrusive thoughts</span>
+                        <span class="option-desc">Having thoughts I don't want</span>
+                    </button>
+
+                    <button class="option-btn" onclick="selectEpisodeType('ruminating')">
+                        <span class="option-title">Stuck ruminating</span>
+                        <span class="option-desc">Can't stop analyzing or reviewing</span>
+                    </button>
+
+                    <button class="option-btn" onclick="selectEpisodeType('reassurance')">
+                        <span class="option-title">Want reassurance</span>
+                        <span class="option-desc">Need to check or ask someone</span>
+                    </button>
+
+                    <button class="option-btn" onclick="selectEpisodeType('urge')">
+                        <span class="option-title">Strong urge to do a compulsion</span>
+                        <span class="option-desc">Feel like I have to do something</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Episode: Rate distress -->
+        <div id="screen-episode-rate" class="screen">
+            <div class="content">
+                <h2>How intense is it?</h2>
+                <p class="text">0 = calm, 10 = worst ever</p>
+
+                <div class="rating-container">
+                    <input type="range" id="distress-slider" min="0" max="10" value="5" oninput="updateDistressLabel(this.value)">
+                    <div class="rating-label" id="distress-label">5</div>
+                </div>
+
+                <button class="btn primary" onclick="startGuidedSupport()">Help me through this</button>
+            </div>
+        </div>
+
+        <!-- Episode: Guided support -->
+        <div id="screen-episode-guide" class="screen">
+            <div class="content">
+                <div id="guide-content"></div>
+                <button class="btn primary" id="guide-next-btn" onclick="nextGuideStep()">Next</button>
+            </div>
+        </div>
+
+        <!-- Episode: Ride the wave -->
+        <div id="screen-episode-wave" class="screen">
+            <div class="content">
+                <h2>Ride the wave</h2>
+                <p class="text">Sit with the discomfort. Don't do the compulsion.</p>
+
+                <div class="timer-container">
+                    <div class="timer" id="wave-timer">2:00</div>
+                    <p class="text muted">The anxiety will peak and then fall. Let it.</p>
+                </div>
+
+                <div class="timer-controls">
+                    <button class="btn secondary" id="timer-btn" onclick="toggleTimer()">Start</button>
+                </div>
+
+                <button class="btn text-btn" onclick="showScreen('screen-episode-end')">I've ridden it out</button>
+            </div>
+        </div>
+
+        <!-- Episode: End/Log -->
+        <div id="screen-episode-end" class="screen">
+            <div class="content">
+                <h2>How did it go?</h2>
+
+                <div class="options">
+                    <button class="option-btn success" onclick="logEpisode('resisted')">
+                        <span class="option-title">I resisted the compulsion</span>
+                        <span class="option-desc">It was hard but I did it</span>
+                    </button>
+
+                    <button class="option-btn" onclick="logEpisode('partial')">
+                        <span class="option-title">I partially resisted</span>
+                        <span class="option-desc">Did some but not as much as usual</span>
+                    </button>
+
+                    <button class="option-btn" onclick="logEpisode('gave-in')">
+                        <span class="option-title">I gave in</span>
+                        <span class="option-desc">That's okay, it happens</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Episode: Complete -->
+        <div id="screen-episode-complete" class="screen">
+            <div class="content" id="episode-complete-content">
+                <!-- Dynamic content based on result -->
+            </div>
+        </div>
+
+        <!-- Progress/Log screen -->
+        <div id="screen-log" class="screen">
+            <div class="content">
+                <h2>Your progress</h2>
+                <div id="log-content">
+                    <p class="text muted">No episodes logged yet.</p>
+                </div>
+                <button class="btn secondary" onclick="showScreen('screen-home')">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
